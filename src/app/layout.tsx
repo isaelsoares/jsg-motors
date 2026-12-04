@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo } from "next/font/google";
 import { BUSINESS, SITE_URL } from "@/lib/site";
+import { Splash } from "@/components/splash";
 import "./globals.css";
 
 const archivo = Archivo({
@@ -54,8 +55,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pt-BR" className={`${archivo.variable} antialiased`}>
-      <body className="min-h-dvh">{children}</body>
+    <html lang="pt-BR" className={`${archivo.variable} antialiased`} suppressHydrationWarning>
+      <body className="min-h-dvh">
+        <Splash />
+        {children}
+      </body>
     </html>
   );
 }

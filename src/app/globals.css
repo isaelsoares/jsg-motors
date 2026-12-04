@@ -299,3 +299,82 @@ a {
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: none; }
 }
+
+/* ---------- Splash: the sign powers on, then the panel is cut away on the diagonal. ---------- */
+
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 2.25rem;
+  background: var(--color-background);
+  pointer-events: none;
+  animation: splash-out 900ms cubic-bezier(0.7, 0, 0.2, 1) 2300ms both;
+}
+.splash-skip .splash { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .splash { display: none; }
+}
+/* Hold the page's own entrance while the splash plays, and keep it from scrolling underneath. */
+html.splash-on { overflow: hidden; }
+html.splash-on body > :not(.splash),
+html.splash-on body > :not(.splash) * { animation-play-state: paused !important; }
+
+.splash-glow {
+  position: absolute;
+  width: min(80vw, 34rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(4 198 182 / 0.22), rgb(4 198 182 / 0.06) 55%, transparent);
+  filter: blur(8px);
+  animation: splash-glow 1600ms var(--ease-out) 350ms both, splash-breathe 2400ms ease-in-out 1950ms infinite;
+}
+.splash-mark {
+  position: relative;
+  width: min(50vw, 208px);
+  animation: splash-mark 1400ms var(--ease-out) 100ms both;
+}
+.splash-logo { animation: lit 1200ms var(--ease-out) 250ms both; }
+.splash-sheen { opacity: 0; animation: sheen 1200ms var(--ease-out) 1050ms both; }
+
+.splash-bar {
+  position: relative;
+  width: min(40vw, 140px);
+  height: 6px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--hairline);
+  animation: fade-in 600ms var(--ease-out) 300ms both;
+}
+.splash-bar > span {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--color-primary-dark), var(--color-primary-light));
+  box-shadow: 0 0 12px var(--color-primary);
+  transform-origin: left;
+  animation: splash-load 1800ms cubic-bezier(0.65, 0, 0.35, 1) 400ms both;
+}
+
+@keyframes splash-mark {
+  from { opacity: 0; transform: scale(0.94); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes splash-glow {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes splash-breathe {
+  50% { opacity: 0.65; transform: scale(1.06); }
+}
+@keyframes splash-load {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+/* Diagonal cut sweeps the black panel off to the left (same vertex count both ends). */
+@keyframes splash-out {
+  0% { clip-path: polygon(0 0, 140% 0, 100% 100%, 0 100%); visibility: visible; }
+  100% { clip-path: polygon(0 0, 0 0, -40% 100%, -40% 100%); visibility: hidden; }
+}
