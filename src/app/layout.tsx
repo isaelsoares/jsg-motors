@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Archivo } from "next/font/google";
 import { BUSINESS, SITE_URL } from "@/lib/site";
 import { Splash } from "@/components/splash";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 const archivo = Archivo({
@@ -21,14 +22,33 @@ export const metadata: Metadata = {
   description,
   applicationName: BUSINESS.name,
   keywords: [
-    "oficina mecânica Concórdia",
-    "mecânico Concórdia SC",
+    // Marca
+    "JSG Motors",
+    "JSG Motors Concórdia",
+
+    // Oficina e Auto Center
+    "oficina mecânica em Concórdia",
+    "oficina mecânica Concórdia SC",
+    "mecânica automotiva em Concórdia",
+    "mecânico em Concórdia SC",
+    "auto center em Concórdia",
+    "autocenter Concórdia SC",
+    "centro automotivo em Concórdia",
+    "serviços automotivos Concórdia",
+
+    // Serviços
+    "manutenção automotiva Concórdia",
+    "revisão automotiva Concórdia",
     "troca de óleo Concórdia",
-    "Valvoline Concórdia",
-    "leva e traz oficina",
     "injeção eletrônica Concórdia",
     "freios e suspensão Concórdia",
-    "JSG Motors",
+    "diagnóstico automotivo Concórdia",
+
+    // Diferenciais
+    "Valvoline Concórdia",
+    "troca de óleo Valvoline",
+    "oficina com leva e traz",
+    "leva e traz oficina Concórdia",
   ],
   alternates: { canonical: "/" },
   openGraph: {
@@ -58,6 +78,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="pt-BR" className={`${archivo.variable} antialiased`} suppressHydrationWarning>
       <body className="min-h-dvh">
         <Splash />
+        <Analytics />
         {children}
       </body>
     </html>
