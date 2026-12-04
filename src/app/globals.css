@@ -182,17 +182,36 @@ a {
 
   /* Hero photo: mobile ends on a diagonal; desktop bleeds right with a diagonal left edge
      at the sign panel's facet angle, traced by a thin teal slash. */
+  /* The diagonals are drawn with a single-layer SVG mask, not clip-path: clip-path polygons
+     are rasterized without anti-aliasing on composited layers (jagged edge), and multi-layer
+     gradient masks leave a hairline seam where the layers meet. The SVG stretches to the
+     frame (preserveAspectRatio none) and its polygon overshoots the box so only the
+     diagonal is ever soft. Desktop points trace the line (30,0)→(0,100), i.e. --cut: 30%. */
   .hero-photo { --cut: 30%; }
-  .hero-frame { clip-path: polygon(0 0, 100% 0, 100% 86%, 0 100%); }
+  .hero-frame {
+    --mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpolygon points='-10,-10 110,-10 110,84.6 -10,101.4'/%3E%3C/svg%3E");
+    -webkit-mask: var(--mask) 0 0 / 100% 100% no-repeat;
+    mask: var(--mask) 0 0 / 100% 100% no-repeat;
+  }
   .hero-slash { display: none; }
   @media (min-width: 1024px) {
-    .hero-frame { clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%); }
+    .hero-frame {
+      --mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpolygon points='30.6,-2 110,-2 110,110 -3,110'/%3E%3C/svg%3E");
+    }
+    /* Thin teal band parallel to the cut, 16–22px to its left. The gradient box is 3× the
+       cut box, extended along the same diagonal, so the band never hits a box edge (that
+       left a vertical notch at the top); a rectangular inset trims it back to the photo. */
     .hero-slash {
       display: block;
       position: absolute;
-      inset: 0;
-      background: var(--color-primary);
-      clip-path: polygon(calc(var(--cut) - 22px) 0, calc(var(--cut) - 16px) 0, -16px 100%, -22px 100%);
+      top: -100%;
+      height: 300%;
+      left: calc(-22px - var(--cut));
+      width: calc(var(--cut) * 3);
+      clip-path: inset(calc(100% / 3) 0);
+      background: linear-gradient(to bottom right,
+        transparent calc(50% - 0.5px), var(--color-primary) calc(50% + 0.5px),
+        var(--color-primary) calc(50% + 5px), transparent calc(50% + 6px));
     }
   }
 
@@ -224,7 +243,8 @@ a {
   .hero-frame img { animation: settle 1600ms var(--ease-out) 350ms both; }
   .hero-frame { animation: fade-in 900ms var(--ease-out) 300ms both; }
   @media (min-width: 1024px) {
-    .hero-frame { animation: hero-wipe 1200ms var(--ease-out) 300ms both; }
+    /* backwards, not both: once the wipe ends the clip-path is dropped and the smooth mask takes over. */
+    .hero-frame { animation: hero-wipe 1200ms var(--ease-out) 300ms backwards; }
     .hero-slash { animation: slash-in 900ms var(--ease-out) 900ms both; }
   }
   .intro-line > span { display: block; animation: rise 900ms var(--ease-out) both; animation-delay: calc(550ms + var(--i, 0) * 90ms); }
